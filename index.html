@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiếu Khảo Sát Học Sinh Trực Tuyến</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F4F9FE;
+      color: #0F172A;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px 16px 88px; }
+    .card {
+      background: #fff;
+      border: 1px solid #D6E8FA;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .header-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      border: 1px solid #CBE0F7;
+      background: #EFF7FF;
+      color: #075985;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #0284C7; color: #fff; border-color: #0284C7; }
+    h1 { font-size: 20px; margin: 4px 0 6px; }
+    .subtitle { font-size: 12px; font-weight: 600; color: #0369A1; }
+    .purpose { font-size: 13px; color: #475569; white-space: pre-line; margin: 6px 0 0; }
+    .section-banner {
+      background: #E9F4FE;
+      border: 1px solid #C6E1FA;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-weight: 700; font-size: 14px; color: #0C4A6E; }
+    .section-desc { font-size: 12px; color: #075985; margin-top: 2px; }
+    .class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 6px; }
+    .class-btn {
+      min-height: 42px;
+      border: 1px solid #CBE0F7;
+      background: #F9FCFF;
+      color: #0C4A6E;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .class-btn.active { background: #0284C7; border-color: #0284C7; color: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input[type="text"], textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #CBE0F7;
+      background: #F9FCFF;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input[readonly] { background: #EFF7FF; font-weight: 600; color: #0C4A6E; }
+    .q-title { font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid #DCEBFA;
+      background: #FAFDFE;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .opt-btn.active { background: #E6F3FF; border-color: #0EA5E9; font-weight: 600; color: #0C4A6E; }
+    .err { color: #E11D48; font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .submit-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.95);
+      border-top: 1px solid #D6E8FA;
+      padding: 12px 16px;
+    }
+    .submit-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; }
+    .primary-btn {
+      flex: 1; min-height: 46px; border: 0; border-radius: 12px;
+      background: #0284C7; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="survey-tabs" class="header-tabs"></div>
+    <div id="app"></div>
+  </div>
+  <div id="footer-bar" class="submit-bar" style="display:none;">
+    <div class="submit-inner">
+      <button id="submit-btn" class="primary-btn" type="button">Gửi phiếu khảo sát</button>
+    </div>
+  </div>
+
+  <script>
+    const SURVEYS = [{"id":"bo-1-truoc-tro-choi","shortCode":"Bộ câu hỏi 1","title":"Khảo sát việc ghi nhớ nội dung các công nghệ (Trước trò chơi)","subtitle":"Phiếu khảo sát học sinh trước khi tham gia trò chơi học tập","purpose":"Phiếu khảo sát này nhằm tìm hiểu các khó khăn của các em trong quá trình học và ôn tập nội dung bài 3, bài 4 môn Công nghệ 10.\nKhông có câu trả lời đúng hay sai. Các em hãy đọc từng câu và lựa chọn mức độ phù hợp nhất với suy nghĩ và trải nghiệm thực tế của mình.","scaleSummary":"10 câu hỏi · Thang đo 3 mức","isBuiltIn":true,"allowedClasses":["10C05","10C06","10C07","10C08"],"createdAt":"2026-01-01T00:00:00.000Z","sections":[{"id":"A","title":"A. Thực trạng ghi nhớ và hiểu nội dung Bài 3, Bài 4","description":"Thang đo: 1 – Không đồng ý · 2 – Phân vân/Khó xác định · 3 – Đồng ý"},{"id":"B","title":"B. Nhu cầu học tập thông qua trò chơi","description":"Thang đo: 1 – Không đồng ý · 2 – Phân vân/Khó xác định · 3 – Đồng ý"}],"questions":[{"id":"q1","number":1,"sectionId":"A","text":"Em gặp khó khăn trong việc ghi nhớ tên và đặc điểm của các công nghệ được học trong Bài 3 và Bài 4.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q2","number":2,"sectionId":"A","text":"Em gặp khó khăn trong việc phân biệt các công nghệ có đặc điểm hoặc ứng dụng gần giống nhau trong Bài 3 và Bài 4.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q3","number":3,"sectionId":"A","text":"Em gặp khó khăn trong việc ghi nhớ những nội dung cơ bản của một công nghệ nếu chủ yếu học bằng cách đọc SGK và nghe giáo viên giảng.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q4","number":4,"sectionId":"A","text":"Em gặp khó khăn trong việc hiểu nguyên lí, cách hoạt động hoặc ứng dụng thực tế của một số công nghệ trong Bài 3 và Bài 4.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q5","number":5,"sectionId":"A","text":"Em dễ quên kiến thức về các công nghệ đã học nếu không được ôn tập hoặc luyện tập thường xuyên.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q6","number":6,"sectionId":"B","text":"Em cảm thấy hứng thú hơn khi được học và ôn tập kiến thức Công nghệ thông qua trò chơi, thử thách hoặc nhiệm vụ tương tác.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q7","number":7,"sectionId":"B","text":"Các trò chơi như trắc nghiệm, ghép đôi, kéo – thả, tìm từ khóa, sắp xếp trình tự... có thể giúp em ghi nhớ kiến thức về các công nghệ tốt hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q8","number":8,"sectionId":"B","text":"Khi được kết hợp hình ảnh, video hoặc mô phỏng với trò chơi học tập, em dễ hiểu cách hoạt động và ứng dụng của công nghệ hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q9","number":9,"sectionId":"B","text":"Em mong muốn được tham gia nhiều dạng trò chơi học tập khác nhau thay vì chủ yếu ôn tập bằng câu hỏi trắc nghiệm thông thường.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q10","number":10,"sectionId":"B","text":"Em cho rằng các trò chơi học tập được thiết kế phù hợp với từng nội dung công nghệ có thể giúp em vừa ghi nhớ vừa hiểu kiến thức tốt hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân/Khó xác định","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true}]},{"id":"bo-2-sau-tro-choi","shortCode":"Bộ câu hỏi 2","title":"Phiếu khảo sát sau khi sử dụng trò chơi học tập môn Công nghệ 10","subtitle":"Đối tượng: Học sinh lớp 10C05 và 10C08","purpose":"Các câu trả lời chỉ phục vụ việc đánh giá và cải thiện hoạt động dạy học, không ảnh hưởng đến điểm số. Em hãy trả lời theo trải nghiệm thực tế.","scaleSummary":"12 câu hỏi · Thang đo 3 mức & trắc nghiệm","isBuiltIn":true,"allowedClasses":["10C05","10C08"],"createdAt":"2026-01-02T00:00:00.000Z","sections":[{"id":"A","title":"A. Khả năng ghi nhớ và hiểu nội dung bài học","description":"Thang đo: 1 – Không đồng ý · 2 – Phân vân · 3 – Đồng ý"},{"id":"B","title":"B. Đánh giá trải nghiệm trò chơi học tập","description":"Thang đo: 1 – Không đồng ý · 2 – Phân vân · 3 – Đồng ý"},{"id":"C","title":"C. Thời điểm và khó khăn khi tham gia ôn tập","description":"Chọn phương án phù hợp với trải nghiệm thực tế của em"}],"questions":[{"id":"q1","number":1,"sectionId":"A","text":"Sau khi tham gia trò chơi học tập, em dễ ghi nhớ tên gọi và đặc điểm của các công nghệ đã học hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q2","number":2,"sectionId":"A","text":"Trò chơi học tập giúp em phân biệt rõ hơn các công nghệ có đặc điểm gần giống nhau.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q3","number":3,"sectionId":"A","text":"Việc kết hợp học trên lớp với luyện tập qua trò chơi giúp em ghi nhớ kiến thức tốt hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q4","number":4,"sectionId":"A","text":"Trò chơi học tập giúp em hiểu rõ hơn nguyên lí hoạt động và ứng dụng của các công nghệ.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q5","number":5,"sectionId":"A","text":"Việc luyện tập nhiều lần thông qua trò chơi giúp em ghi nhớ kiến thức lâu hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q6","number":6,"sectionId":"B","text":"Em cảm thấy hứng thú hơn khi ôn tập môn Công nghệ thông qua trò chơi học tập.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q7","number":7,"sectionId":"B","text":"Các hình thức trò chơi tương tác giúp em củng cố kiến thức đã học.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q8","number":8,"sectionId":"B","text":"Hình ảnh và các nội dung trực quan trong trò chơi giúp em hiểu bài dễ hơn.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q9","number":9,"sectionId":"B","text":"Em thích ôn tập bằng nhiều dạng trò chơi khác nhau hơn là chỉ làm câu hỏi trắc nghiệm thông thường.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q10","number":10,"sectionId":"B","text":"Em nhận thấy trò chơi học tập hỗ trợ cả việc ghi nhớ và hiểu nội dung môn Công nghệ 10.","type":"scale3","options":[{"value":"1","label":"Không đồng ý","numericScore":1},{"value":"2","label":"Phân vân","numericScore":2},{"value":"3","label":"Đồng ý","numericScore":3}],"required":true},{"id":"q11","number":11,"sectionId":"C","text":"Em thường tham gia ôn tập trên website vào thời điểm nào?","helperText":"Chọn một phương án phù hợp nhất.","type":"single","required":true,"options":[{"value":"Sau mỗi bài học.","label":"Sau mỗi bài học."},{"value":"Khi có thời gian rảnh.","label":"Khi có thời gian rảnh."},{"value":"Khi giáo viên giao nhiệm vụ hoặc nhắc nhở.","label":"Khi giáo viên giao nhiệm vụ hoặc nhắc nhở."},{"value":"Trước ngày kiểm tra khoảng 2–3 ngày.","label":"Trước ngày kiểm tra khoảng 2–3 ngày."},{"value":"Chủ yếu vào ngày ngay trước khi kiểm tra.","label":"Chủ yếu vào ngày ngay trước khi kiểm tra."},{"value":"Chưa tham gia.","label":"Chưa tham gia."}]},{"id":"q12","number":12,"sectionId":"C","text":"Những nguyên nhân nào khiến em chưa tham gia hoặc chưa hoàn thành đầy đủ các hoạt động ôn tập trên website, đặc biệt trong giai đoạn kiểm tra GK1?","helperText":"Có thể chọn nhiều phương án.","type":"multi","required":true,"allowOtherText":true,"otherOptionValue":"Nguyên nhân khác","options":[{"value":"Phải dành thời gian ôn tập nhiều môn học khác.","label":"Phải dành thời gian ôn tập nhiều môn học khác."},{"value":"Chưa sắp xếp được thời gian học tập.","label":"Chưa sắp xếp được thời gian học tập."},{"value":"Thường chỉ ôn tập khi gần đến ngày kiểm tra.","label":"Thường chỉ ôn tập khi gần đến ngày kiểm tra."},{"value":"Quên truy cập website.","label":"Quên truy cập website."},{"value":"Đã ôn tập bằng hình thức khác.","label":"Đã ôn tập bằng hình thức khác."},{"value":"Gặp khó khăn về thiết bị hoặc Internet.","label":"Gặp khó khăn về thiết bị hoặc Internet."},{"value":"Chưa hứng thú với trò chơi.","label":"Chưa hứng thú với trò chơi."},{"value":"Không gặp khó khăn và đã hoàn thành đầy đủ.","label":"Không gặp khó khăn và đã hoàn thành đầy đủ."},{"value":"Nguyên nhân khác","label":"Nguyên nhân khác (ghi rõ)"}]}]},{"id":"bo-3-truoc-tu-hoc","shortCode":"Bộ câu hỏi 3","title":"Phiếu khảo sát thực trạng tự học và ôn tập môn Công nghệ Công nghiệp 10","subtitle":"Khảo sát trước thực nghiệm · Lớp 10C05, 10C06, 10C07, 10C08","purpose":"Em hãy dựa vào quá trình học tập môn Công nghệ trong 4 tuần gần đây để lựa chọn mức độ phù hợp nhất với bản thân. Không có câu trả lời đúng hoặc sai. Kết quả khảo sát không ảnh hưởng đến điểm số môn học.","scaleSummary":"10 câu hỏi · Thang đo 3 mức","isBuiltIn":true,"allowedClasses":["10C05","10C06","10C07","10C08"],"createdAt":"2026-01-03T00:00:00.000Z","sections":[{"id":"A","title":"Thực trạng tự học và ôn tập môn Công nghệ Công nghiệp 10","description":"Thang đo: Mức 1: Hiếm khi · Mức 2: Thỉnh thoảng · Mức 3: Thường xuyên"}],"questions":[{"id":"q1","number":1,"sectionId":"A","text":"Em chủ động sắp xếp thời gian để tự học và ôn tập môn Công nghệ sau các tiết học trên lớp.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q2","number":2,"sectionId":"A","text":"Trước khi tự học, em xác định những nội dung kiến thức hoặc kĩ năng mình cần tìm hiểu, ôn luyện.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q3","number":3,"sectionId":"A","text":"Em chủ động tìm kiếm và sử dụng các nguồn học liệu như sách giáo khoa, bài giảng, hình ảnh, video để hỗ trợ việc tự học.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q4","number":4,"sectionId":"A","text":"Khi gặp nội dung khó, em chủ động xem lại bài giảng hoặc tài liệu để tìm cách giải quyết.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q5","number":5,"sectionId":"A","text":"Em chủ động ôn tập kiến thức sau mỗi bài học ngay cả khi giáo viên không thông báo kiểm tra.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q6","number":6,"sectionId":"A","text":"Em chủ động hoàn thành nhiệm vụ tự tìm hiểu bài học ở nhà do giáo viên giao mà không cần nhắc nhở thêm.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q7","number":7,"sectionId":"A","text":"Em chủ động làm các câu hỏi, bài tập hoặc đề kiểm tra để tự đánh giá mức độ nắm vững kiến thức.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q8","number":8,"sectionId":"A","text":"Sau khi làm bài, em đối chiếu kết quả để xác định những nội dung kiến thức mình còn chưa nắm vững.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q9","number":9,"sectionId":"A","text":"Khi phát hiện câu trả lời hoặc bài làm chưa đúng, em chủ động xem lại kiến thức để sửa lỗi.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q10","number":10,"sectionId":"A","text":"Em tiếp tục ôn luyện và tự kiểm tra lại những nội dung kiến thức mình còn chưa nắm vững.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true}]},{"id":"bo-4-sau-tu-hoc","shortCode":"Bộ câu hỏi 4","title":"Phiếu khảo sát hoạt động tự học và ôn tập môn Công nghệ Công nghiệp 10 sau thực nghiệm","subtitle":"Sau thực nghiệm · Phần I (tất cả học sinh) & Phần II (nhóm thực nghiệm)","purpose":"Em hãy dựa vào quá trình học tập môn Công nghệ trong 4 tuần gần đây để lựa chọn mức độ phù hợp nhất với bản thân. Không có câu trả lời đúng hoặc sai. Kết quả khảo sát không ảnh hưởng đến điểm số môn học.","scaleSummary":"Phần I (10 câu) · Phần II (5 câu đánh giá website)","isBuiltIn":true,"allowedClasses":["10C05","10C06","10C07","10C08"],"createdAt":"2026-01-04T00:00:00.000Z","sections":[{"id":"I","title":"PHẦN I. KHẢO SÁT HOẠT ĐỘNG TỰ HỌC VÀ ÔN TẬP","description":"Thang đo: 1 – Hiếm khi; 2 – Thỉnh thoảng; 3 – Thường xuyên.","endNotice":"Học sinh nhóm đối chứng kết thúc khảo sát tại đây. Cảm ơn em!","allowEarlySubmit":true},{"id":"II","title":"PHẦN II. ĐÁNH GIÁ WEBSITE HỖ TRỢ TỰ HỌC MÔN CÔNG NGHỆ","description":"Dành cho học sinh đã sử dụng website hỗ trợ tự học và ôn tập môn Công nghệ"}],"questions":[{"id":"q1","number":1,"sectionId":"I","text":"Em chủ động sắp xếp thời gian để tự học và ôn tập môn Công nghệ sau các tiết học trên lớp.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q2","number":2,"sectionId":"I","text":"Trước khi tự học, em xác định những nội dung kiến thức hoặc kĩ năng mình cần tìm hiểu, ôn luyện.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q3","number":3,"sectionId":"I","text":"Em chủ động tìm kiếm và sử dụng các nguồn học liệu như sách giáo khoa, bài giảng, hình ảnh, video để hỗ trợ việc tự học.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q4","number":4,"sectionId":"I","text":"Khi gặp nội dung khó, em chủ động xem lại bài giảng hoặc tài liệu để tìm cách giải quyết.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q5","number":5,"sectionId":"I","text":"Em chủ động ôn tập kiến thức sau mỗi bài học ngay cả khi giáo viên không thông báo kiểm tra.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q6","number":6,"sectionId":"I","text":"Em chủ động hoàn thành nhiệm vụ tự tìm hiểu bài học ở nhà do giáo viên giao mà không cần nhắc nhở thêm.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q7","number":7,"sectionId":"I","text":"Em chủ động làm các câu hỏi, bài tập hoặc đề kiểm tra để tự đánh giá mức độ nắm vững kiến thức.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q8","number":8,"sectionId":"I","text":"Sau khi làm bài, em đối chiếu kết quả để xác định những nội dung kiến thức mình còn chưa nắm vững.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q9","number":9,"sectionId":"I","text":"Khi phát hiện câu trả lời hoặc bài làm chưa đúng, em chủ động xem lại kiến thức để sửa lỗi.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q10","number":10,"sectionId":"I","text":"Em tiếp tục ôn luyện và tự kiểm tra lại những nội dung kiến thức mình còn chưa nắm vững.","type":"scale3","options":[{"value":"1","label":"Hiếm khi","numericScore":1},{"value":"2","label":"Thỉnh thoảng","numericScore":2},{"value":"3","label":"Thường xuyên","numericScore":3}],"required":true},{"id":"q11","number":11,"displayCode":"Câu 1","sectionId":"II","text":"Em đã sử dụng những chức năng nào trên website để hỗ trợ tự học và ôn tập môn Công nghệ?","helperText":"Có thể chọn nhiều phương án","type":"multi","required":true,"exclusiveValues":["Chưa sử dụng website (chỉ chọn phương án này nếu chưa sử dụng)."],"options":[{"value":"Học liệu số.","label":"Học liệu số."},{"value":"Ôn tập theo bài.","label":"Ôn tập theo bài."},{"value":"Tự tạo đề kiểm tra.","label":"Tự tạo đề kiểm tra."},{"value":"Chưa sử dụng website (chỉ chọn phương án này nếu chưa sử dụng).","label":"Chưa sử dụng website (chỉ chọn phương án này nếu chưa sử dụng)."}]},{"id":"q12","number":12,"displayCode":"Câu 2 · Học liệu số","groupHeading":"Câu 2. Em đánh giá như thế nào về mức độ hỗ trợ tự học của các chức năng trên website?","sectionId":"II","text":"Chức năng: Học liệu số","type":"single","required":true,"options":[{"value":"Không hỗ trợ","label":"Không hỗ trợ"},{"value":"Hỗ trợ một phần","label":"Hỗ trợ một phần"},{"value":"Hỗ trợ tốt","label":"Hỗ trợ tốt"},{"value":"Chưa sử dụng","label":"Chưa sử dụng"}]},{"id":"q13","number":13,"displayCode":"Câu 2 · Ôn tập theo bài","sectionId":"II","text":"Chức năng: Ôn tập theo bài","type":"single","required":true,"options":[{"value":"Không hỗ trợ","label":"Không hỗ trợ"},{"value":"Hỗ trợ một phần","label":"Hỗ trợ một phần"},{"value":"Hỗ trợ tốt","label":"Hỗ trợ tốt"},{"value":"Chưa sử dụng","label":"Chưa sử dụng"}]},{"id":"q14","number":14,"displayCode":"Câu 2 · Tự tạo đề kiểm tra","sectionId":"II","text":"Chức năng: Tự tạo đề kiểm tra","type":"single","required":true,"options":[{"value":"Không hỗ trợ","label":"Không hỗ trợ"},{"value":"Hỗ trợ một phần","label":"Hỗ trợ một phần"},{"value":"Hỗ trợ tốt","label":"Hỗ trợ tốt"},{"value":"Chưa sử dụng","label":"Chưa sử dụng"}]},{"id":"q15","number":15,"displayCode":"Câu 3a","groupHeading":"Câu 3. Em có đồng ý với những nhận định sau về website hỗ trợ tự học không?","sectionId":"II","text":"a) Website giúp em chủ động lựa chọn thời gian và nội dung tự học phù hợp.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q16","number":16,"displayCode":"Câu 3b","sectionId":"II","text":"b) Website giúp em duy trì việc ôn tập kiến thức sau mỗi bài học.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q17","number":17,"displayCode":"Câu 3c","sectionId":"II","text":"c) Website giúp em tự kiểm tra mức độ nắm vững kiến thức.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q18","number":18,"displayCode":"Câu 3d","sectionId":"II","text":"d) Website giúp em phát hiện những nội dung kiến thức mình còn chưa nắm vững.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q19","number":19,"displayCode":"Câu 3e","sectionId":"II","text":"e) Website giúp em sửa lỗi và tiếp tục ôn luyện những nội dung chưa nắm vững.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q20","number":20,"displayCode":"Câu 3f","sectionId":"II","text":"f) Website giúp em giảm áp lực ôn tập trước các bài kiểm tra.","type":"single","required":true,"options":[{"value":"Không đồng ý","label":"Không đồng ý"},{"value":"Phân vân","label":"Phân vân"},{"value":"Đồng ý","label":"Đồng ý"},{"value":"Chưa đủ trải nghiệm","label":"Chưa đủ trải nghiệm"}]},{"id":"q21","number":21,"displayCode":"Câu 4","sectionId":"II","text":"Em gặp những khó khăn nào khi sử dụng website?","helperText":"Có thể chọn nhiều phương án.","type":"multi","required":true,"allowOtherText":true,"otherOptionValue":"Khó khăn khác","exclusiveValues":["Không gặp khó khăn.","Chưa sử dụng hoặc chưa đủ trải nghiệm để đánh giá."],"options":[{"value":"Không gặp khó khăn.","label":"Không gặp khó khăn."},{"value":"Chưa có đủ thời gian do phải học các môn học khác.","label":"Chưa có đủ thời gian do phải học các môn học khác."},{"value":"Thiết bị hoặc đường truyền Internet chưa thuận lợi.","label":"Thiết bị hoặc đường truyền Internet chưa thuận lợi."},{"value":"Giao diện và thao tác sử dụng chưa thuận tiện.","label":"Giao diện và thao tác sử dụng chưa thuận tiện."},{"value":"Học liệu hoặc câu hỏi ôn tập chưa đáp ứng nhu cầu học tập.","label":"Học liệu hoặc câu hỏi ôn tập chưa đáp ứng nhu cầu học tập."},{"value":"Chưa sử dụng hoặc chưa đủ trải nghiệm để đánh giá.","label":"Chưa sử dụng hoặc chưa đủ trải nghiệm để đánh giá."},{"value":"Khó khăn khác","label":"Khó khăn khác (ghi rõ)"}]},{"id":"q22","number":22,"displayCode":"Câu 5","sectionId":"II","text":"Em có mong muốn tiếp tục sử dụng website để hỗ trợ tự học và ôn tập môn Công nghệ trong thời gian tới không?","type":"single","required":true,"options":[{"value":"Không mong muốn.","label":"Không mong muốn."},{"value":"Chưa xác định.","label":"Chưa xác định."},{"value":"Mong muốn.","label":"Mong muốn."}]}]}];
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKBN7G9eOPvhC1XjoSoe8R2U-SQQG_CG_X25cSKQmmVN2HUS-j3tj_ZlsqWPmTn-kY/exec";
+
+    let activeSurveyIndex = 0;
+    let studentClass = '';
+    let studentCode = '';
+    let answers = {};
+    let otherTexts = {};
+    let submitted = false;
+    let statusMessage = '';
+
+    function getClasses(survey) {
+      if (survey.allowedClasses && survey.allowedClasses.length) return survey.allowedClasses;
+      if (survey.id === 'bo-2-sau-tro-choi') return ['10C05', '10C08'];
+      return ['10C05', '10C06', '10C07', '10C08'];
+    }
+
+    function parseCode(raw) {
+      if (!/^\d{1,2}$/.test(raw)) return '';
+      const n = Number(raw);
+      if (n < 1 || n > 50) return '';
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function getSheetName(survey) {
+      const m = String(survey.shortCode || '').match(/(\d+)/);
+      return m ? 'Bộ ' + m[1] : survey.shortCode || 'Bộ 1';
+    }
+
+    function renderTabs() {
+      const el = document.getElementById('survey-tabs');
+      el.innerHTML = '';
+      SURVEYS.forEach(function (s, idx) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tab-btn' + (idx === activeSurveyIndex ? ' active' : '');
+        b.textContent = s.shortCode;
+        b.onclick = function () {
+          activeSurveyIndex = idx;
+          studentClass = '';
+          studentCode = '';
+          answers = {};
+          otherTexts = {};
+          submitted = false;
+          statusMessage = '';
+          render();
+        };
+        el.appendChild(b);
+      });
+    }
+
+    function render() {
+      renderTabs();
+      const survey = SURVEYS[activeSurveyIndex];
+      const app = document.getElementById('app');
+      const footer = document.getElementById('footer-bar');
+
+      if (!survey) {
+        app.innerHTML = '<div class="card">Không có dữ liệu khảo sát.</div>';
+        footer.style.display = 'none';
+        return;
+      }
+
+      if (submitted) {
+        footer.style.display = 'none';
+        const normCode = parseCode(studentCode);
+        const fullName = 'Lớp ' + studentClass + ' - ' + normCode;
+        app.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.style.textAlign = 'center';
+        box.innerHTML = '<h1>Cảm ơn em đã hoàn thành khảo sát!</h1><p class="purpose"></p><div style="margin-top:16px;"><button id="reset-btn" class="tab-btn active" type="button">Làm phiếu mới</button></div>';
+        box.querySelector('.purpose').textContent = 'Đã ghi nhận phản hồi của ' + fullName + ' vào ' + getSheetName(survey) + '. ' + statusMessage;
+        app.appendChild(box);
+        document.getElementById('reset-btn').onclick = function () {
+          studentClass = '';
+          studentCode = '';
+          answers = {};
+          otherTexts = {};
+          submitted = false;
+          statusMessage = '';
+          render();
+        };
+        return;
+      }
+
+      footer.style.display = 'block';
+      app.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'card';
+      const sub = document.createElement('div');
+      sub.className = 'subtitle';
+      sub.textContent = survey.shortCode;
+      const h1 = document.createElement('h1');
+      h1.textContent = survey.title;
+      const purp = document.createElement('p');
+      purp.className = 'purpose';
+      purp.textContent = survey.purpose;
+      head.appendChild(sub);
+      head.appendChild(h1);
+      head.appendChild(purp);
+      app.appendChild(head);
+
+      const info = document.createElement('div');
+      info.className = 'card';
+      const infoTitle = document.createElement('div');
+      infoTitle.style.fontWeight = '700';
+      infoTitle.style.marginBottom = '10px';
+      infoTitle.textContent = 'Thông tin học sinh (Bắt buộc)';
+      info.appendChild(infoTitle);
+
+      const clsLabel = document.createElement('label');
+      clsLabel.textContent = 'Chọn lớp *';
+      info.appendChild(clsLabel);
+
+      const clsGrid = document.createElement('div');
+      clsGrid.className = 'class-grid';
+      getClasses(survey).forEach(function (cls) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'class-btn' + (studentClass === cls ? ' active' : '');
+        btn.textContent = cls;
+        btn.onclick = function () {
+          studentClass = cls;
+          render();
+        };
+        clsGrid.appendChild(btn);
+      });
+      info.appendChild(clsGrid);
+
+      const row = document.createElement('div');
+      row.className = 'row-2';
+
+      const col1 = document.createElement('div');
+      const codeLabel = document.createElement('label');
+      codeLabel.textContent = 'Mã số học sinh (01 - 50) *';
+      const codeInput = document.createElement('input');
+      codeInput.type = 'text';
+      codeInput.inputMode = 'numeric';
+      codeInput.maxLength = 2;
+      codeInput.placeholder = 'Nhập số từ 01 đến 50 (vd: 01)';
+      codeInput.value = studentCode;
+      const codeErr = document.createElement('div');
+      codeErr.className = 'err';
+      const autoInput = document.createElement('input');
+      autoInput.type = 'text';
+      autoInput.readOnly = true;
+      autoInput.placeholder = 'Ví dụ: Lớp 10C05 - 01';
+
+      function syncAutoName() {
+        const valid = parseCode(studentCode);
+        autoInput.value = studentClass && valid ? 'Lớp ' + studentClass + ' - ' + valid : '';
+        if (studentCode && studentCode !== '0' && !valid) {
+          codeErr.textContent = 'Mã số học sinh chỉ nhập từ 01 đến 50.';
+        } else {
+          codeErr.textContent = '';
+        }
+      }
+      syncAutoName();
+
+      codeInput.oninput = function (e) {
+        studentCode = e.target.value.replace(/\D/g, '').slice(0, 2);
+        e.target.value = studentCode;
+        syncAutoName();
+      };
+      codeInput.onblur = function () {
+        const valid = parseCode(studentCode);
+        if (valid) {
+          studentCode = valid;
+          codeInput.value = valid;
+        }
+        syncAutoName();
+      };
+      col1.appendChild(codeLabel);
+      col1.appendChild(codeInput);
+      col1.appendChild(codeErr);
+
+      const col2 = document.createElement('div');
+      const nameLabel = document.createElement('label');
+      nameLabel.textContent = 'Họ tên học sinh (tự cập nhật)';
+      col2.appendChild(nameLabel);
+      col2.appendChild(autoInput);
+
+      row.appendChild(col1);
+      row.appendChild(col2);
+      info.appendChild(row);
+      app.appendChild(info);
+
+      survey.sections.forEach(function (sec) {
+        const secBox = document.createElement('div');
+        secBox.className = 'section-banner';
+        const st = document.createElement('div');
+        st.className = 'section-title';
+        st.textContent = sec.title;
+        secBox.appendChild(st);
+        if (sec.description) {
+          const sd = document.createElement('div');
+          sd.className = 'section-desc';
+          sd.textContent = sec.description;
+          secBox.appendChild(sd);
+        }
+        app.appendChild(secBox);
+
+        survey.questions.filter(function (q) { return q.sectionId === sec.id; }).forEach(function (q) {
+          if (q.groupHeading) {
+            const gh = document.createElement('div');
+            gh.className = 'section-banner';
+            gh.style.marginBottom = '8px';
+            const ght = document.createElement('div');
+            ght.className = 'section-title';
+            ght.textContent = q.groupHeading;
+            gh.appendChild(ght);
+            app.appendChild(gh);
+          }
+
+          const qCard = document.createElement('div');
+          qCard.className = 'card';
+          const qt = document.createElement('div');
+          qt.className = 'q-title';
+          qt.textContent = (q.displayCode || ('Câu ' + q.number)) + '. ' + q.text + (q.required !== false ? ' *' : '');
+          qCard.appendChild(qt);
+
+          if (q.type === 'text') {
+            const ta = document.createElement('textarea');
+            ta.rows = 3;
+            ta.placeholder = 'Nhập ý kiến của em...';
+            ta.value = answers[q.id] || '';
+            ta.oninput = function (e) { answers[q.id] = e.target.value; };
+            qCard.appendChild(ta);
+          } else if (q.type === 'multi') {
+            (q.options || []).forEach(function (opt) {
+              const cur = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+              const selected = cur.indexOf(opt.value) !== -1;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'opt-btn' + (selected ? ' active' : '');
+              btn.textContent = opt.label;
+              btn.onclick = function () {
+                let list = Array.isArray(answers[q.id]) ? answers[q.id].slice() : [];
+                const idx = list.indexOf(opt.value);
+                if (idx !== -1) {
+                  list.splice(idx, 1);
+                } else {
+                  const exclusives = Array.isArray(q.exclusiveValues) ? q.exclusiveValues : [];
+                  if (exclusives.indexOf(opt.value) !== -1) {
+                    list = [];
+                  } else if (exclusives.length > 0) {
+                    list = list.filter(function (v) { return exclusives.indexOf(v) === -1; });
+                  }
+                  if (q.maxSelect && list.length >= q.maxSelect) return;
+                  list.push(opt.value);
+                }
+                answers[q.id] = list;
+                render();
+              };
+              qCard.appendChild(btn);
+
+              if (selected && q.allowOtherText && q.otherOptionValue === opt.value) {
+                const extra = document.createElement('input');
+                extra.type = 'text';
+                extra.placeholder = 'Nhập nội dung cụ thể...';
+                extra.value = otherTexts[q.id] || '';
+                extra.oninput = function (e) { otherTexts[q.id] = e.target.value; };
+                qCard.appendChild(extra);
+              }
+            });
+          } else {
+            (q.options || []).forEach(function (opt) {
+              const selected = answers[q.id] === opt.value;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'opt-btn' + (selected ? ' active' : '');
+              btn.textContent = opt.label;
+              btn.onclick = function () {
+                answers[q.id] = opt.value;
+                render();
+              };
+              qCard.appendChild(btn);
+
+              if (selected && q.allowOtherText && q.otherOptionValue === opt.value) {
+                const extra = document.createElement('input');
+                extra.type = 'text';
+                extra.placeholder = 'Nhập nội dung cụ thể...';
+                extra.value = otherTexts[q.id] || '';
+                extra.oninput = function (e) { otherTexts[q.id] = e.target.value; };
+                qCard.appendChild(extra);
+              }
+            });
+          }
+          app.appendChild(qCard);
+        });
+
+        if (sec.endNotice) {
+          const noteCard = document.createElement('div');
+          noteCard.className = 'card';
+          noteCard.style.background = '#FFF8EB';
+          noteCard.style.borderColor = '#F59E0B';
+          const pNote = document.createElement('div');
+          pNote.style.fontWeight = '700';
+          pNote.style.color = '#78350F';
+          pNote.textContent = sec.endNotice;
+          noteCard.appendChild(pNote);
+          if (sec.allowEarlySubmit) {
+            const earlyBtn = document.createElement('button');
+            earlyBtn.type = 'button';
+            earlyBtn.className = 'tab-btn active';
+            earlyBtn.style.marginTop = '10px';
+            earlyBtn.textContent = 'Nộp phiếu ngay (Nhóm đối chứng)';
+            earlyBtn.onclick = function () { submitSurvey(sec.id); };
+            noteCard.appendChild(earlyBtn);
+          }
+          app.appendChild(noteCard);
+        }
+      });
+    }
+
+    async function submitSurvey(onlySectionId) {
+      const survey = SURVEYS[activeSurveyIndex];
+      const normCode = parseCode(studentCode);
+      if (!studentClass || !normCode) {
+        statusMessage = 'Vui lòng chọn Lớp và nhập Mã số học sinh từ 01 đến 50.';
+        const err = document.createElement('div');
+        err.className = 'err';
+        err.textContent = statusMessage;
+        const app = document.getElementById('app');
+        app.prepend(err);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      for (let i = 0; i < survey.questions.length; i++) {
+        const q = survey.questions[i];
+        if (onlySectionId && q.sectionId !== onlySectionId) continue;
+        if (q.required === false) continue;
+        const v = answers[q.id];
+        const ok = Array.isArray(v) ? v.length > 0 : Boolean(v && String(v).trim().length > 0);
+        if (!ok) {
+          const err = document.createElement('div');
+          err.className = 'err';
+          err.textContent = 'Vui lòng hoàn thành ' + (q.displayCode || ('Câu ' + q.number)) + ' trước khi gửi.';
+          document.getElementById('app').prepend(err);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Đang gửi...';
+
+      const payload = {
+        surveyId: survey.id,
+        shortCode: survey.shortCode,
+        sheetName: getSheetName(survey),
+        studentClass: studentClass,
+        studentCode: normCode,
+        studentName: 'Lớp ' + studentClass + ' - ' + normCode,
+        submittedAt: new Date().toISOString(),
+        questions: survey.questions,
+        answers: answers,
+        otherTexts: otherTexts
+      };
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          statusMessage = 'Dữ liệu đã được gửi về Google Sheet.';
+        } catch (err) {
+          statusMessage = 'Không thể kết nối Google Sheet lúc này.';
+        }
+      } else {
+        statusMessage = 'Chưa cấu hình URL Google Apps Script.';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Gửi phiếu khảo sát';
+      submitted = true;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('submit-btn').onclick = function () {
+      submitSurvey(null);
+    };
+
+    render();
+  </script>
+</body>
+</html>
